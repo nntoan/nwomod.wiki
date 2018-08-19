@@ -1,0 +1,1030 @@
+{{version|Timeless}}
+This article lists all possible event effects. Add any that are missing.
+
+== Syntax and terminology ==
+Many event options are of the form 
+<pre>X = {
+	limit = {
+		A = B
+	}
+	Y = Z
+}</pre>
+
+What this means is that when the event triggers, and this outcome is selected, then for all X such that A = B, Y = Z happens to X. X is the ''target'' of the command, and may be a group of pops, a group of provinces or states, a country, or other things; A = B is the ''condition'', and may be limiting the pops to only those of certain cultures, limiting the states to only those that are slave states, or other things; Y is the ''effect'', and Z is the ''argument'' that tells the effect what to do. This is a general pattern, and may not hold for specific examples.
+
+These may also be nested; for instance, 
+<pre>any_state = {
+	limit = {
+		is_slave = yes
+	}
+	any_pop = {
+		limit = {
+			has_pop_culture = dixie
+		}
+		consciousness = 0.5
+	}
+}</pre>
+
+says that in all states (any_state) that are slave states (limit = {is_slave = yes}), all pops (any_pop) that are of the Dixie culture will have a CON increase of 0.5
+
+==Targets==
+===Pops===
+An effect that applies to pops can target pops in these classes:
+{| class="wikitable"
+!target!!what it means
+|-
+|any_pop ||targets all pops
+|-
+| 
+*aristocrats
+*artisans
+*bureaucrats
+*capitalists
+*clergymen
+*clerks
+*craftsmen
+*farmers
+*labourers
+*officers
+*slaves
+*soldiers
+|the type of pop specified
+|-
+|
+*poor_strata
+*middle_strata
+*rich_strata 
+| all pops in a certain wealth level
+|}
+This target can be limited by:
+*has_pop_culture = (culture)
+*has_pop_religion = (religion)
+*is_state_religion = (yes/no)
+*type (type = slaves or NOT = { type = slaves}, for example)
+*is_primary_culture = (yes/no)
+*is_accepted_culture = (yes/no)
+*consciousness = n (all pops where CON is at least n)
+*militancy = n
+
+===Province===
+An effect that targets provinces can target these classes:
+{| class="wikitable"
+!target!!what it means
+|-
+|any_owned||all provinces; can be nested within a state or country target to give all provinces within the state, states, or country selected.
+|-
+|(a province ID)||the province referenced by the ID
+|-
+|capital_scope||for a country event, this targets the country's capital province.
+|}
+
+For a province event, if no target is given the effect will target the province for which the event fired.
+
+This target can be limited by:
+*is_core = (tag) (to specify provinces that have certain cores on them)
+*province_id = n (to exclude specific provinces from a larger group)
+*has_province_modifier = (modifier)
+*has_province_flag = (flag name) (only provinces that have that flag will be targeted)
+*(ideology) = n (only provinces where (ideology) has more than n% representation)
+*average_militancy = n (all provinces with average MIL over n)
+*average_consciousness = n
+
+===State===
+An effect that targets states can target these classes:
+{| class="wikitable"
+!target!!what it means
+|-
+|random_state||any one state, randomly chosen
+|-
+|(a state name, e.g. USA_1)||the state referenced by that name
+|-
+|state_scope || For a province event, state_scope is the state containing the province
+|}
+
+This target can be limited by:
+*is_slave = (yes/no)
+*is_colonial = (yes/no)
+*average_militancy = n (all states with average MIL over n)
+*average_consciousness = n
+*has_pop_type = (type)
+*(issue) = n (all states where (issue) is the primary issue for n% of the population)
+
+===Country===
+An effect that targets a country as a whole can use these targets
+{| class="wikitable"
+!target!!what it means
+|-
+|no target given||For a country event, the default target is the country that fired the event
+|-
+|(a tag)||the country referenced by the tag
+|-
+|any_country||all countries (the current country not included)
+|-
+|any_greater_power||randomly choose one of the eight great powers
+|-
+|FROM||for a triggered event, FROM is the country that fired the triggering event.
+|-
+|THIS||the country that fires a country-scope event.
+|-
+|owner||for a province event, owner is the country that owns the province that fired the event
+|-
+|sphere_owner||If the country that fired an event is in a sphere, sphere_owner is the nation controlling that sphere
+|}
+
+
+This target can be limited by:
+* has_country_flag = (flag name) (only countries that have that flag will be targeted)
+* civilized = (yes/no)
+* in_culture_group = (group)
+* (reform_class) = (reform_level) (only countries that have a certain level of political or social reform, ex. press_rights = free_press)
+* prestige = n (limits to countries with n prestige or more)
+* tag = (tag) or, more importantly, NOT = {tag = (tag)} (limits to the country with (or the countries without) the given tag
+
+==Population Effects==
+{| class="wikitable"
+!style="width:15%"|Name
+!style="width:5%"|Target
+!style="width:20%"|Syntax
+!style="width:30%"|Effect
+!style="width:30%"|Notes
+|-
+|
+==== <code>assimilate</code> ====
+|POPs
+|<pre>assimilate = yes/no</pre>
+|Changes all the pop cultures in a scope into the primary culture
+|Only works in the province scope. <pre>any_owned = { assimilate = yes }</pre> Changes the all pops in the country to the primary culture.
+|-
+|
+==== <code>consciousness</code> ====
+|POPs
+|<pre>consciousness = n</pre>
+|Change the CON of the targeted pop or pops by the given value
+|<pre>poor_strata = {
+	consciousness = 1.5
+}</pre>
+|-
+|
+==== <code>dominant_issue</code> ====
+|POPs
+|<pre>dominant_issue = {
+	value = (issue)
+	factor = n
+}</pre>
+|Changes the dominant issue of a portion of the targeted pop to the given issue. It works the same way as [[List_of_effects#upper_house|upper_house]].
+|
+|-
+|
+==== <code>ideology</code> ====
+|POPs
+|<pre>ideology = {
+	factor = n
+	value = (name)
+}</pre>
+|Change the proportion of the targeted pop that follows the specified ideology. It works the same way as [[List_of_effects#upper_house|upper_house]].
+|
+|-
+|
+==== <code>literacy</code> ====
+|POPs
+|<pre>literacy = n</pre>
+|Changes the literacy of the targeted pop by the specified amount.
+|<pre>literacy = -0.10</pre> Reduces literacy by 10%.
+|-
+|
+==== <code>militancy</code> ====
+|POPs
+|<pre>militancy = n</pre>
+|Change the MIL of the targeted pop or pops by the given value. Similar in all respects to consciousness, as described above.
+|
+|-
+|
+==== <code>money</code> ====
+|POPs
+|<pre>money = n</pre>
+|Changes the target pop's savings by the specified amount.
+|
+|-
+|
+==== <code>move_issue_percentage</code> ====
+|POPs
+|<pre>move_issue_percentage = { 
+	from = (issue) 
+	to = (issue)
+	value = n
+}</pre>
+|Makes a certain percentage of people supporting issue A, switch to issue B. This effect is used in the adding of CB, where people switch from jingoism to pro military.
+|
+|-
+|
+==== <code>move_pop</code> ====
+|POPs
+|<pre>move_pop = (province ID)</pre>
+|Moves the targeted pop to the specified province. There have been issues encountered with this effect, such as having the moved pop automatically join up with pops of the same religion even if they're not the same culture. Use with caution
+|
+|-
+|
+==== <code>pop_type</code> ====
+|POPs
+|<pre>pop_type = (type)</pre>
+|Changes the type of the targeted pop.
+|
+|-
+|
+==== <code>reduce_pop</code> ====
+|POPs
+|<pre>reduce_pop = n</pre>
+|Changes the targeted pop to the given proportion of its current value. Increases POP size if n>0.
+|
+|-
+|
+==== <code>scaled_consciousness</code> ====
+|POPs
+|<pre>scaled_consciousness = {
+	factor = n
+	ideology or issue = (name)
+}</pre>
+|Changes the consciousness of the targeted pops by the given value multiplied by the proportion of the pop that is of the given ideology or issue. E.g. if a pop has 40% support for pro-military, and n = 0.5, then the CON increase would be 0.4 * 0.5 = 0.2.
+|
+|-
+|
+==== <code>scaled_militancy</code> ====
+|POPs
+|
+|see scaled_consciousness
+|
+|}
+
+==Provincial Effects==
+{| class="wikitable"
+!style="width:15%"|Name
+!style="width:5%"|Target
+!style="width:20%"|Syntax
+!style="width:30%"|Effect
+!style="width:30%"|Notes
+|-
+|
+==== <code>add_core</code> ====
+|Province
+|<pre>add_core = [TAG/THIS/FROM]</pre>
+|Adds a core of the given country to the targeted province
+|
+|-
+|
+==== <code>add_province_modifier</code> ====
+|Province
+|<pre>add_province_modifier = {
+	name = (modifiername)
+	duration = n
+}</pre>
+|Adds the specified modifier to the targeted province. ''n'' in days.
+|
+|-
+|
+==== <code>change_controller</code> ====
+|Province
+|<pre>change_controller = [TAG]</pre>
+|Changes the controller (not owner) of the target province.
+|
+|-
+|
+==== <code>change_province_name</code> ====
+|
+|<pre>change_province_name = "name"</pre>
+|Changes the province's name to the one specified.
+|
+|-
+|
+==== <code>change_region_name</code> ====
+|State
+|<pre>change_region_name = "name"</pre>
+|Changes the region (state) name to the one specified.
+|Example:<pre>1 = { state_scope = { change_region_name = "name" } }</pre>Don't include ANY other effects in the same province scope as this one, else the event will cause a crash.
+|-
+|
+==== <code>flashpoint_tension</code> ====
+|State
+|<pre>flashpoint_tension = n</pre>
+|Increases the flashpoint tension of the state by ''n''.
+|HoD only. Example:<pre>state_scope = {
+	flashpoint_tension = 10 }</pre>
+|-
+|
+==== <code>fort</code> ====
+|Province
+|<pre> fort = n </pre>
+|Changes the target province's fortification level by ''n''.
+|
+|-
+|
+==== <code>infrastructure</code> ====
+|Province
+|<pre> infrastructure  = n </pre>
+|Changes the target province's infrastructure level by ''n''.
+|
+|-
+|
+==== <code>life_rating</code> ====
+|Province
+|<pre>life_rating = n</pre>
+|Changes the target province's life rating by ''n''.
+|
+|-
+|
+==== <code>naval_base</code> ====
+|Province
+|<pre>naval_base = n </pre>
+|Changes the target province's naval base level by ''n''.
+|
+|-
+|
+==== <code>remove_core</code> ====
+|Province
+|<pre>remove_core = [TAG/THIS]</pre>
+|Removes a core of the given country to the targeted province.
+|FROM does not work.
+|-
+|
+==== <code>remove_province_modifier</code> ====
+|Province
+|<pre>remove_province_modifier = [modifier name]</pre>
+|Removes the specified modifier from the targeted province.
+|If the modifier does not currently exist in the province, this command won't appear in the tooltip.
+|-
+|
+==== <code>RGO_size</code> ====
+|Province
+|<pre> RGO_size = n</pre>
+|Changes the target province's RGO size by ''n''.
+|
+|-
+|
+==== <code>secede_province</code> ====
+|Province
+|<pre>secede_province = [tag/THIS/FROM]</pre>
+|Transfers the province in scope from the targeted nation to another.
+|
+|-
+|
+==== <code>trade_goods</code> ====
+|Province
+|<pre>trade_goods = [type]</pre>
+|Changes the good produced by the target province to the one specified.
+|
+|}
+
+==National Effects==
+{| class="wikitable"
+!style="width:15%"|Name
+!style="width:5%"|Target
+!style="width:20%"|Syntax
+!style="width:30%"|Effect
+!style="width:30%"|Notes
+|-
+|
+==== <code>activate_technology</code> ====
+|Country
+|<pre>activate_technology = [technology]</pre>
+|Adds the specified technology to the country, whether it is the next level or not.
+|AHD only
+|-
+|
+==== <code>add_accepted_culture</code> ====
+|Country
+|<pre>add_accepted_culture = [culture]</pre>
+|Makes the specified culture accepted by the targeted country.
+|
+|-
+|
+==== <code>remove_accepted_culture</code> ====
+|Country
+|<pre>remove_accepted_culture = (culture)</pre>
+|Removes the specified culture as accepted by the targeted country.
+|
+|-
+|
+==== <code>add_country_modifier</code> ====
+|Country
+|<pre>add_country_modifier = {
+	name = [modifier]
+	duration = n
+}</pre>
+|Adds the specified modifier to the targeted country. ''n'' is in days.
+|Won't replace or extend an already existing modifier.
+|-
+|
+==== <code>add_crisis_interest</code> ====
+|Country
+|<pre>add_crisis_interest = [yes/no]</pre>
+|Involves the country in scope to the current crisis.
+|HoD only
+|-
+|
+==== <code>add_crisis_temperature</code> ====
+|
+|<pre>add_crisis_temperature = n</pre>
+|Increases the temperature of the current crisis by ''n''.
+|
+|-
+|
+==== <code>badboy</code> ====
+|Country
+|<pre>badboy = n</pre>
+|Change the target country's infamy by ''n''.
+|
+|-
+|
+==== <code>capital</code> ====
+|Country
+|<pre>capital = [province]</pre>
+|Change the capital of the country to the specified province id.
+|
+|-
+|
+==== <code>civilized</code> ====
+|Country
+|<pre>civilized = [yes/no]</pre>
+|Changes the civilized/uncivilized status of the country.
+|
+|-
+|
+==== <code>kill_leader</code> ====
+|
+|<pre>kill_leader = [ID]</pre>
+|Kills the specified army/navy leader.
+|The ID can be found in the save file. Unclear if the ID is always the same for leaders created using define_general.
+|-
+|
+
+==== <code>define_general</code> ====
+|
+|<pre>define_general = {
+	name = [name]
+	personality = [trait]
+	background = [trait]
+}</pre>
+|Creates a new general with the specified parameters.
+|name: see <code>kill_leader</code>
+|-
+|
+==== <code>nationalvalue</code> ====
+|Country
+|<pre>nationalvalue = [value]</pre>
+|Changes the national value of the current country to the value specified.
+|''value'' from common\nationalvalues.txt
+|-
+|
+==== <code>plurality</code> ====
+|Country
+|<pre>plurality = n</pre>
+|Change the plurality of the targeted country by ''n''.
+|
+|-
+|
+==== <code>prestige</code> ====
+|Country
+|<pre>prestige = n</pre>
+|Change the prestige of the targeted country by ''n''.
+|
+|-
+|
+==== <code>prestige_factor</code> ====
+|Country
+|<pre>prestige_factor = n</pre>
+|Changes the prestige of the targeted country by the current prestige multiplied with ''n''. Change cannot be less than ±1.
+|
+|-
+|
+==== <code>primary_culture</code> ====
+|Country
+|<pre>primary_culture = [culture]/[TAG/THIS/FROM]</pre>
+|Changes the target country's primary culture.
+|This may be used on non-existing countries.
+|-
+|
+==== <code>religion</code> ====
+|Country
+|<pre>religion = (religion)</pre>
+|Changes the scoped country's state religion to the specified one. State religion is only visible in save files.
+|
+|-
+|
+
+==== <code>remove_country_modifier</code> ====
+|
+|<pre>remove_country_modifier = [modifier]</pre>
+|Removes a country modifier.
+|If the country modifier does not exist, the command won't appear in the tooltip.
+|-
+|
+==== <code>research_points</code> ====
+|Country
+|<pre>research_points = n</pre>
+|Grants ''n'' RPs to the target country's current research project.
+|
+|-
+|
+==== <code>war_exhaustion</code> ====
+|Country
+|<pre>war_exhaustion = n</pre>
+|Changes the target country's war exhaustion by ''n''.
+|
+|-
+|
+==== <code>years_of_research</code> ====
+|Country
+|<pre>years_of_research = n</pre>
+|Grants a number of RP that would have been accumulated over ''n'' years.
+|
+|-
+|
+==== <code>nationalize</code> ====
+|Country
+|<pre>nationalize = [yes/no]</pre>
+|Turns all factories invested by foreign powers your own.
+|
+|}
+
+==Political Effects==
+{| class="wikitable"
+!style="width:15%"|Name
+!style="width:5%"|Target
+!style="width:20%"|Syntax
+!style="width:30%"|Effect
+!style="width:30%"|Notes
+|-
+|
+==== <code>economic_reform</code> ====
+|Country
+|<pre>economic_reform = [reform]</pre>
+|Adds the specified economic reform to the uncivilized nation.
+|AHD only
+|-
+|
+==== <code>election</code> ====
+|Country
+|<pre>election = yes</pre>
+|Starts the election process ahead of schedule.
+|
+|-
+|
+==== <code>enable_ideology</code> ====
+|
+|<pre>enable_ideology = [ideology]</pre>
+|Globally enables the specified ideology.
+|
+|-
+|
+==== <code>government</code> ====
+|Country
+|<pre>government = [government]</pre>
+|Changes the target country's government to the specified type.
+|Does not change any of the country's reforms.
+|-
+|
+==== <code>is_slave</code> ====
+|State
+|<pre>is_slave = (yes/no)</pre>
+|Sets the slave state / free state status of a state. Appears in a triggered-only event, syntax doesn't fit the normal model.
+|
+|-
+|
+==== <code>military_reform</code> ====
+|Country
+|<pre>military_reform = [reform]</pre>
+|Adds the specified military reform to the uncivilized nation.
+|AHD only
+|-
+|
+==== <code>political_reform</code> ====
+|Country
+|<pre>political_reform = [reform]</pre>
+|Changes the target country to the specified political reform.
+|
+|-
+|
+==== <code>ruling_party_ideology</code> ====
+|Country
+|<pre>ruling_party_ideology = [ideology]</pre>
+|Changes the current ideology of the country's ruling party.
+|The exact party is random if there is more than one for that ideology.
+|-
+|
+==== <code>social_reform</code> ====
+|Country
+|<pre>social_reform = [reform]</pre>
+|Changes the target country to the specified social reform.
+|
+|-
+|
+==== <code>upper_house</code> ====
+|Country
+|<pre>upper_house = {
+	ideology = [ideology]
+	value = [n]
+}</pre>
+|Changes the proportion of the upper house that follows the specified ideology.
+|The amount gained (U) is calculated by the following formula: U=1-1/(1+N)
+
+The other values will be multiplied by 1-U.
+
+Example:
+
+Upperhouse starts with 10% (0.1) liberals and 90% (0.9) conservatives.
+
+
+U=1-1/(1+N)=1-1/(1+0.25)=1-0.8=0.2
+
+1-U=0.8
+
+liberals = 0.1*0.8+.2 = 0.28 = 28%
+
+conservatives = 0.9*0.8 = 0.72 = 72%
+
+N = -1-1/(U-1)
+|}
+
+<!--UNCOMMENT LATER
+There are few values that don't result in an endless fraction, below is a list.
+
+Syntax 
+<pre>
+upper_house = {
+	ideology = (name)
+	value = N
+} </pre>
+
+{| class="wikitable sortable" border="1" cellpadding="2" cellspacing="0" style="background-color:#DCDCDC;"
+|- style="text-align:center;background-color:#C0C0C0"
+! U (%)!! N
+|-
+| -100 || -0.5
+|-
+|-60 || -0.375
+|-
+| -28 || -0.21875
+|-
+|-25 || -0.2
+|-
+| 20 || 0.25
+|-
+|36 || 0.5625
+|-
+|50 || 1
+|-
+|60 || 1.5
+|-
+|68 || 2.125
+|-
+|75 || 3
+|-
+|80 || 4
+|-
+|84 || 5.25
+|-
+|90 || 9
+|-
+|92 || 11.5
+|-
+|95 || 15
+|-
+|96 || 24
+|-
+|98 || 99
+|}-->
+
+==Diplomatic Effects==
+{| class="wikitable"
+!style="width:15%"|Name
+!style="width:5%"|Target
+!style="width:20%"|Syntax
+!style="width:30%"|Effect
+!style="width:30%"|Notes
+|-
+|
+==== <code>add_casus_belli</code> ====
+|Country
+|<pre>add_casus_belli = {
+	target = [TAG/FROM/THIS]
+	type = [casus belli]
+	months = n
+}</pre>
+|Gives the target a casus belli against the country in scope for ''n'' months.
+|
+|-
+|
+==== <code>annex_to</code> ====
+|Country
+|<pre>annex_to = [TAG/THIS/FROM]</pre>
+|Annexes the targeted country to the country in the current scope.
+|
+|-
+|
+==== <code>casus_belli</code> ====
+|Country
+|<pre>casus_belli = {
+	target = [TAG/FROM/THIS]
+	type = [casus belli]
+	months = n
+}</pre>
+|Grants the scoped country a casus belli against the target country for ''n'' months.
+|
+|-
+|
+==== <code>create_alliance</code> ====
+|Country
+|<pre>create_alliance = [TAG]</pre>
+|Creates an alliance between target country and the scoped country.
+|
+|-
+|
+==== <code>create_vassal</code> ====
+|Country
+|<pre>create_vassal = [TAG]</pre>
+|Makes the specified country a vassal of the scoped country, even if they are already a vassal.
+|
+|-
+|
+==== <code>diplomatic_influence</code> ====
+|Country
+|<pre>diplomatic_influence = {
+	who = [TAG/FROM/THIS]
+	value = n
+}</pre>
+|Changes the influence that the targeted country has on the specified country by ''n''.
+|
+|-
+|
+==== <code>end_military_access</code> ====
+|Country
+|<pre>end_military_access = [TAG/THIS/FROM]</pre>
+|Ends the military access granted by the specified country to the current country.
+|
+|-
+|
+==== <code>end_war</code> ====
+|Country
+|<pre>end_war = [TAG]</pre>
+|Ends any war between the target country and the specified country.
+|Does not create a truce, and there are no penalties for the cancelled CBs. Will not cancel the war with allies or vassals.
+|-
+|
+==== <code>inherit</code> ====
+|Country
+|<pre>inherit = [TAG/FROM/THIS]</pre>
+|Adds all provinces of the specified country to the targeted country.
+|
+|-
+|
+==== <code>leave_alliance</code> ====
+|Country
+|<pre>leave_alliance = [TAG]</pre>
+|Remove the current country from an alliance with the specified country.
+|
+|-
+|
+==== <code>military_access</code> ====
+|Country
+|<pre>military_access = [TAG/THIS/FROM]</pre>
+|Gives the target country military access to the specified country.
+|
+|-
+|
+==== <code>neutrality</code> ====
+|Country
+|<pre>neutrality = [yes/no]</pre> 
+|Dissolves all alliances a nation has and set all satellites free.
+|
+|-
+|
+==== <code>relation</code> ====
+|Country
+|<pre>relation = {
+	who = [TAG/FROM/THIS]
+	value = n
+}</pre>
+|Changes the relation between the targeted country and the specified country by ''n''.
+|
+|-
+|
+==== <code>release</code> ====
+|Country
+|<pre>release = [TAG]</pre>
+|Allows the target country to release the specified country and thereby create a new independent nation.
+|
+|-
+|
+==== <code>release_vassal</code> ====
+|Country
+|<pre>release_vassal = [TAG/FROM/THIS]</pre>
+|If this targets a vassal nation (or substate), the vassal is freed. If this targets a non-existing nation, it is released as a vassal of the current country.
+|If the capital of the released country is not owned, the country is simply freed outright and not as a vassal (check with <code>is_possible_vassal</code>).
+|-
+|
+==== <code>war</code> ====
+|Country
+|<pre> war = [TAG]</pre>
+<pre>
+war = {
+	target = [TAG]
+	attacker_goal = { casus_belli = [casus belli] }
+	defender_goal = { casus_belli = [casus belli] }
+	call_ally = [yes/no]
+}
+</pre>
+|Starts a war between the country for whom the event fired and the given country.
+|
+|}
+<!--UNCOMMENT LATER
+eligible types of casus_belli are status_quo, conquest, civil_war, add_to_sphere, take_from_sphere, acquire_core_state, annex_core_country, acquire_state, place_in_the_sun, cut_down_to_size, free_peoples, release_puppet, humiliate, demand_concession_casus_belli, establish_protectorate_casus_belli, unification_humiliate_cb, unification_casus_belli, unification_annex_casus_belli, or rude_boy.
+
+"call_ally = yes" is optional to include, and when used causes the country to automatically call in all allies (who will elect to join or not join as the AI dictates).
+
+To use a casus_belli that requires an identified country (such as release puppet) use "country":
+<pre>
+war = {
+	target = (tag)
+	attacker_goal = {
+		casus_belli = release_puppet
+                country = (tag)
+	}
+}
+</pre>
+To use a casus_belli that requires an identified state (such as acquire_state) use "state_province_id":
+<pre>
+war = {
+	target = (tag)
+	attacker_goal = {
+		casus_belli = acquire_state
+                state_province_id = (province ID# of any province within the state)
+	}
+}
+</pre>
+Note that for a free_peoples casus_belli, both "country" and "state_province_id" are required.
+
+There is a trick to calling allies in existing wars: If "target" is not specified, but "call_ally = yes" is present, then your country declares war on a null tag (which is REB), and finishes the war the next day. If your allied nations honored your alliance, then once the null war ends, they will participate in any existing wars your country is in.
+<pre>
+war = {	
+	attacker_goal = {
+		casus_belli = (type)
+	}	
+        call_ally = yes
+}
+</pre>
+Something like this would work, but "attacker_goal" probably is unnecessary here.-->
+
+==Economic Effects==
+{| class="wikitable"
+!style="width:15%"|Name
+!style="width:5%"|Target
+!style="width:20%"|Syntax
+!style="width:30%"|Effect
+!style="width:30%"|Notes
+|-
+|
+==== <code>add_tax_relative_income</code> ====
+|Country
+|<pre>add_tax_relative_income = n</pre>
+|Used to remove or add money relative to country's income with maximum taxation.
+|E.g. if n=0.1, 10% of what income would be if all taxes were maxed out is added.
+|-
+|
+==== <code>[resource name]</code> ====
+|Country
+|<pre>[resource name] = n</pre>
+|Changes the national stockpile of the resource named by ''n''.
+|
+|-
+|
+==== <code>treasury</code> ====
+|Country
+|<pre>treasury = n</pre>
+|Change the amount of cash in the treasury by ''n''.
+|
+|}
+
+== Function Effects ==
+{| class="wikitable"
+!Name
+!Target
+!Syntax
+!Effect
+!Example
+|-
+|
+==== <code>change_tag</code> ====
+|Country
+|<pre>change_tag = [TAG]</pre>
+|Switches the nation in scope to the specified country tag. No cores will change.
+|<code>change_tag = culture</code> probably changes to the union tag for that culture.
+|-
+|
+==== <code>change_tag_no_core_switch</code> ====
+|
+|<pre>change_tag_no_core_switch = [TAG]</pre>
+|Switches the player nation from the current one to the specified one.
+|
+|-
+|
+==== <code>change_variable</code> ====
+|
+|<pre>change_variable = {
+	which = [variable]
+	value = n
+}</pre>
+|Increases or decreases the value of an existing variable.
+|
+|-
+|
+==== <code>clr_province_flag</code> ====
+|Province
+|<pre>clr_province_flag = [flag]</pre>
+|Removes the specified province flag.
+|
+|-
+|
+==== <code>clr_country_flag</code> ====
+|Country
+|<pre>clr_country_flag = [flag]</pre>
+|Removes the specified country flag.
+|
+|-
+|
+==== <code>clr_global_flag</code> ====
+|Global
+|<pre>clr_global_flag = [flag]</pre>
+|Removes the specified global flag.
+|
+|-
+|
+==== <code>country_event</code> ====
+|
+|<pre>country_event = [event]</pre>
+<pre>country_event = {
+	id = [event]
+	days = n
+}</pre>
+|Fires the specified country event for the targeted country.
+|Second syntax only with AHD, FROM will not work with that.
+|-
+|
+==== <code>province_event</code> ====
+|
+|<pre>province_event = { id = [event] }</pre>
+|Fires the specified province event for the targeted province.
+|Event can only fire for the owner of the province, and does not work on empty provinces. It will however work if you secede_province at the same time.
+|-
+|
+
+==== <code>random</code> ====
+|
+|<pre>random = {
+	chance = n
+	[effects]
+}</pre>
+|Specifies the probability ''n'' that the effects specified will occur.
+|
+|-
+|
+==== <code>random_list</code> ====
+|
+|<pre>random_list = {
+	E1 = { [effect1] }
+	E2 = { [effect2] }
+	...
+	En = { [effectn] }
+}</pre>
+|Causes one of two or more possible effects to happen and specifies the probability for each. Probability of any effect Ex occuring is Ex/(E1+E2+...+En).
+|Due to the game using a random number seed, the output for this effect will be the same every time it's used in the same event.
+|-
+|
+==== <code>set_province_flag</code> ====
+|Province
+|<pre>set_province_flag = [flag]</pre>
+|Sets the specified flag for the current province.
+|
+|-
+|
+==== <code>set_country_flag</code> ====
+|Country
+|<pre>set_country_flag = [flag]</pre>
+|Sets the specified flag on the current country.
+|
+|-
+|
+==== <code>set_global_flag</code> ====
+|Global
+|<pre>set_global_flag = [flag]</pre>
+|Sets the specified flag globally (meaning every tag, existing or not, gets the flag)
+|
+|-
+|
+==== <code>set_variable</code> ====
+|
+|<pre>set_variable = {
+	which = [name]
+	value = n
+}</pre>
+|Creates a new variable and assigns it the value ''n''.If the variable exist，it's value will be set by ''n''.
+|
+|}
